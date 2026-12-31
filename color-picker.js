@@ -1,23 +1,18 @@
 import DA_SDK from 'https://da.live/nx/utils/sdk.js';
-const insertHex = (hex) => {
-  actions.sendText(hex);
-  if (picker) picker.value = hex;
-  if (hexInput) hexInput.value = hex;
-  updateReadout(hex);
-};
+
 const BRAND_PALETTE = [
-  { name: 'Pure White', hex: '#ffffff', tag: 'AAA Dark' },
-  { name: 'Slate Text', hex: '#cbd5e1', tag: 'AAA Dark' },
-  { name: 'Cyan Accent', hex: '#3ab4ff', tag: 'AAA Dark' },
-  { name: 'Sky 300', hex: '#7dd3fc', tag: 'AAA Dark' },
-  { name: 'Violet 300', hex: '#c4b5fd', tag: 'AAA Dark' },
-  { name: 'Rose Accent', hex: '#f43f5e', tag: 'AA Dark' },
-  { name: 'Pure Black', hex: '#000000', tag: 'AAA Light' },
-  { name: 'Deep Navy', hex: '#0a111d', tag: 'AAA Light' },
-  { name: 'Card Dark', hex: '#111827', tag: 'AAA Light' },
-  { name: 'Muted Gray', hex: '#374151', tag: 'AAA Light' },
-  { name: 'Deep Cyan', hex: '#0369a1', tag: 'AA Light' },
-  { name: 'Purple Accent', hex: '#7c3aed', tag: 'AA Light' },
+  { name: 'Pure White', hex: '#ffffff' },
+  { name: 'Slate Text', hex: '#cbd5e1' },
+  { name: 'Cyan Accent', hex: '#3ab4ff' },
+  { name: 'Sky 300', hex: '#7dd3fc' },
+  { name: 'Violet 300', hex: '#c4b5fd' },
+  { name: 'Rose Accent', hex: '#f43f5e' },
+  { name: 'Pure Black', hex: '#000000' },
+  { name: 'Deep Navy', hex: '#0a111d' },
+  { name: 'Midnight Blue', hex: '#0e121b' },
+  { name: 'Card Dark', hex: '#111827' },
+  { name: 'Muted Gray', hex: '#374151' },
+  { name: 'Purple Accent', hex: '#7c3aed' },
 ];
 
 function hexToLuminance(hex) {
@@ -38,41 +33,65 @@ function getContrastRatio(hex1, hex2) {
 }
 
 function formatRating(ratio) {
-  if (ratio >= 7) return { label: `${ratio.toFixed(1)}:1 AAA`, cls: 'pass' };
-  if (ratio >= 4.5) return { label: `${ratio.toFixed(1)}:1 AA`, cls: 'pass' };
-  if (ratio >= 3) return { label: `${ratio.toFixed(1)}:1 Large`, cls: 'large' };
+  if (ratio >= 7) return { label: `${ratio.toFixed(1)}:1 AAA (Pass)`, cls: 'pass' };
+  if (ratio >= 4.5) return { label: `${ratio.toFixed(1)}:1 AA (Pass)`, cls: 'pass' };
+  if (ratio >= 3) return { label: `${ratio.toFixed(1)}:1 Large Text Only`, cls: 'large' };
   return { label: `${ratio.toFixed(1)}:1 Fail`, cls: 'fail' };
 }
 
 (async function init() {
   const { actions } = await DA_SDK;
   const grid = document.getElementById('swatches');
-  const picker = document.getElementById('custom-color');
-  const hexInput = document.getElementById('custom-hex-text');
+  const fgInput = document.getElementById('fg-hex');
+  const bgInput = document.getElementById('bg-hex');
+  const fgPreview = document.getElementById('fg-preview');
+  const bgPreview = document.getElementById('bg-preview');
+  const banner = document.getElementById('preview-banner');
   const readout = document.getElementById('wcag-readout');
+  const targetFgBtn = document.getElementById('target-fg');
+  const targetBgBtn = document.getElementById('target-bg');
 
-  const updateReadout = (hex) => {
-    if (!readout || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
-    const dark = formatRating(getContrastRatio(hex, '#0a111d'));
-    const light = formatRating(getContrastRatio(hex, '#ffffff'));
+  let activeTarget = 'fg';
+
+  const updateContrast = () => {
+    const fg = fgInput.value.trim();
+    const bg = bgInput.value.trim();
+    if (!/^#[0-9a-fA-F]{6}$/.test(fg) || !/^#[0-9a-fA-F]{6}$/.test(bg)) return;
+
+    fgPreview.style.background = fg;
+    bgPreview.style.background = bg;
+    banner.style.color = fg;
+    banner.style.background = bg;
+
+    const rating = formatRating(getContrastRatio(fg, bg));
     readout.innerHTML = `
-      <div class="wcag-line">
-        <span>On Dark (#0a111d):</span>
-        <span class="badge ${dark.cls}">${dark.label}</span>
-      </div>
-      <div class="wcag-line">
-        <span>On White (#ffffff):</span>
-        <span class="badge ${light.cls}">${light.label}</span>
-      </div>
+      <span>Contrast Ratio:</span>
+      <span class="badge ${rating.cls}">${rating.label}</span>
     `;
   };
 
-  const insertHex = (hex) => {
-    actions.sendText(hex);
-    actions.closeLibrary();
+  const setColor = (hex) => {
+    if (activeTarget === 'fg') {
+      fgInput.value = hex;
+    } else {
+      bgInput.value = hex;
+    }
+    updateContrast();
   };
 
-  BRAND_PALETTE.forEach(({ name, hex, tag }) => {
+  targetFgBtn.addEventListener('click', () => {
+    activeTarget = 'fg';
+    targetFgBtn.classList.add('active');
+    targetBgBtn.classList.remove('active');
+  });
+
+  targetBgBtn.addEventListener('click', () => {
+    activeTarget = 'bg';
+    targetBgBtn.classList.add('active');
+    targetFgBtn.classList.remove('active');
+  });
+
+  BRAND_PALETTE.forEach(({ name, hex }) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'swatch-btn';
@@ -80,32 +99,31 @@ function formatRating(ratio) {
       <span class="swatch-dot" style="background:${hex}"></span>
       <span class="swatch-info">
         <span class="swatch-name">${name}</span>
-        <span class="swatch-hex">${hex} · ${tag}</span>
+        <span class="swatch-hex">${hex}</span>
       </span>
     `;
-    btn.addEventListener('click', () => insertHex(hex));
+    btn.addEventListener('click', () => setColor(hex));
     grid.append(btn);
   });
 
-  if (picker && hexInput) {
-    picker.addEventListener('input', (e) => {
-      hexInput.value = e.target.value;
-      updateReadout(e.target.value);
-    });
-
-    hexInput.addEventListener('input', (e) => {
-      let val = e.target.value.trim();
-      if (!val.startsWith('#')) val = `#${val}`;
-      if (/^#[0-9a-fA-F]{6}$/.test(val)) {
-        picker.value = val;
-        updateReadout(val);
+  [fgInput, bgInput].forEach((input) => {
+    input.addEventListener('input', () => {
+      let val = input.value.trim();
+      if (val && !val.startsWith('#')) {
+        val = `#${val}`;
+        input.value = val;
       }
+      updateContrast();
     });
-
-    updateReadout(picker.value);
-  }
-
-  document.getElementById('insert-custom')?.addEventListener('click', () => {
-    if (picker) insertHex(picker.value);
   });
+
+  document.getElementById('insert-fg').addEventListener('click', () => {
+    actions.sendText(fgInput.value.trim());
+  });
+
+  document.getElementById('insert-bg').addEventListener('click', () => {
+    actions.sendText(bgInput.value.trim());
+  });
+
+  updateContrast();
 }());
