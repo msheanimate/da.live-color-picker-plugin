@@ -1,6 +1,3 @@
-const sdkUrl = ['https://da.live', 'nx', 'utils', 'sdk.js'].join('/');
-const { default: DA_SDK } = await import(sdkUrl);
-
 const BRAND_PALETTE = [
   { name: 'Cyan Accent', hex: '#3ab4ff' },
   { name: 'Deep Navy', hex: '#0a111d' },
@@ -14,12 +11,16 @@ const BRAND_PALETTE = [
   { name: 'Pure Black', hex: '#000000' },
 ];
 
-const { actions } = await DA_SDK;
 const grid = document.getElementById('swatches');
+let sdkActions = null;
 
-const insertHex = (hex) => {
-  actions.sendText(hex);
-  actions.closeLibrary();
+const insertHex = async (hex) => {
+  if (sdkActions?.sendText) {
+    sdkActions.sendText(hex);
+    sdkActions.closeLibrary?.();
+  } else {
+    await navigator.clipboard?.writeText(hex);
+  }
 };
 
 BRAND_PALETTE.forEach(({ name, hex }) => {
@@ -41,3 +42,12 @@ document.getElementById('insert-custom').addEventListener('click', () => {
   const picker = document.getElementById('custom-color');
   insertHex(picker.value);
 });
+
+try {
+  const sdkUrl = ['https://da.live', 'nx', 'utils', 'sdk.js'].join('/');
+  const { default: DA_SDK } = await import(sdkUrl);
+  const { actions } = await DA_SDK;
+  sdkActions = actions;
+} catch (err) {
+  console.error('DA_SDK failed to load:', err);
+}
