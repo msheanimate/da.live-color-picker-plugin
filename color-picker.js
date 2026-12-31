@@ -44,7 +44,7 @@ document.getElementById('insert-custom').addEventListener('click', () => {
 });
 
 try {
-  const sdkUrl = ['https://da.live', 'nx', 'utils', 'sdk.js'].join('/');
+  const sdkUrl = ['https://da.live/nx/utils/sdk.js', 'nx', 'utils', 'sdk.js'].join('/');
   const { default: DA_SDK } = await import(sdkUrl);
   const { actions } = await DA_SDK;
   sdkActions = actions;
