@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Brand Color Palette & WCAG Checker</title>
+  <title>WCAG Color Checker</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./color-picker.css" />
   <script src="./color-picker.js" type="module"></script>
@@ -12,40 +12,38 @@
 
 <body>
   <div class="palette-wrap">
-    <h3>WCAG Contrast & Palette</h3>
-    <p class="hint">Pick Text & Background colors to check contrast, then click Insert.</p>
-
-    <div class="custom-box">
-      <div class="target-toggle">
-        <button type="button" id="target-fg" class="target-btn active">1. Text Color</button>
-        <button type="button" id="target-bg" class="target-btn">2. Background</button>
-      </div>
-
-      <div class="pair-row">
-        <div class="pair-field">
-          <span class="pair-label">Text</span>
-          <div class="hex-input-wrap">
-            <span id="fg-preview" class="mini-dot" style="background:#3ab4ff"></span>
-            <input type="text" id="fg-hex" value="#3ab4ff" maxlength="7" />
-          </div>
-          <button type="button" id="insert-fg" class="insert-mini">Insert Text</button>
-        </div>
-
-        <div class="pair-field">
-          <span class="pair-label">Background</span>
-          <div class="hex-input-wrap">
-            <span id="bg-preview" class="mini-dot" style="background:#0a111d"></span>
-            <input type="text" id="bg-hex" value="#0a111d" maxlength="7" />
-          </div>
-          <button type="button" id="insert-bg" class="insert-mini">Insert BG</button>
-        </div>
-      </div>
-
-      <div id="preview-banner" class="preview-banner">
-        Sample Heading & Body Text
-      </div>
-      <div id="wcag-readout" class="wcag-readout"></div>
+    <div class="target-toggle">
+      <button type="button" id="target-fg" class="target-btn active">1. Text Color</button>
+      <button type="button" id="target-bg" class="target-btn">2. Background</button>
     </div>
+
+    <div class="picker-area">
+      <canvas id="sb-canvas" width="240" height="90"></canvas>
+      <input type="range" id="hue-slider" min="0" max="360" value="203" aria-label="Hue" />
+    </div>
+
+    <div class="pair-row">
+      <div class="pair-field">
+        <span class="pair-label">Text</span>
+        <div class="hex-input-wrap">
+          <span id="fg-preview" class="mini-dot" style="background:#3ab4ff"></span>
+          <input type="text" id="fg-hex" value="#3ab4ff" maxlength="7" />
+        </div>
+        <button type="button" id="insert-fg" class="insert-mini">Insert Text</button>
+      </div>
+
+      <div class="pair-field">
+        <span class="pair-label">Background</span>
+        <div class="hex-input-wrap">
+          <span id="bg-preview" class="mini-dot" style="background:#0a111d"></span>
+          <input type="text" id="bg-hex" value="#0a111d" maxlength="7" />
+        </div>
+        <button type="button" id="insert-bg" class="insert-mini">Insert BG</button>
+      </div>
+    </div>
+
+    <div id="preview-banner" class="preview-banner">Sample Heading & Body Text</div>
+    <div id="wcag-readout" class="wcag-readout"></div>
 
     <div id="swatches" class="swatch-grid"></div>
   </div>
