@@ -1,4 +1,3 @@
-import DA_SDK from 'https://da.live/nx/utils/sdk.js';
 
 const BRAND_PALETTE = [
   { name: 'Pure White', hex: '#ffffff' },
@@ -176,7 +175,7 @@ function formatRating(ratio) {
   drawSpectrum();
   updateContrast();
 
-  const { actions } = await DA_SDK;
+  const { actions } = await (await import('https://da.live/nx/utils/sdk.js')).default;
   document.getElementById('insert-fg').addEventListener('click', () => actions.sendText(fgInput.value.trim()));
   document.getElementById('insert-bg').addEventListener('click', () => actions.sendText(bgInput.value.trim()));
 }());
