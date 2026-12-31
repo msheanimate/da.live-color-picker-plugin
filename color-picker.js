@@ -20,6 +20,7 @@ function hexToLuminance(hex) {
   const full = clean.length === 3 ? clean.replace(/(.)/g, '$1$1') : clean;
   const num = parseInt(full, 16);
   const channels = [(num >> 16) & 255, (num >> 8) & 255, num & 255].map((v) => {
+    let [r, g, b] = [0, 0, 0]
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
