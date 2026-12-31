@@ -1,5 +1,5 @@
 const sdkPath = ['/nx', 'utils', 'sdk.js'].join('');
-const { default: DA_SDK } = await import(new URL(sdkPath, 'https://da.live').href);
+const { default: DA_SDK } = await import(new URL(sdkPath, 'https://da.live/nx/utils/sdk.js').href);
 
 const BRAND_PALETTE = [
   { name: 'Pure White', hex: '#ffffff' },
