@@ -1,5 +1,10 @@
 import DA_SDK from 'https://da.live/nx/utils/sdk.js';
-
+const insertHex = (hex) => {
+  actions.sendText(hex);
+  if (picker) picker.value = hex;
+  if (hexInput) hexInput.value = hex;
+  updateReadout(hex);
+};
 const BRAND_PALETTE = [
   { name: 'Pure White', hex: '#ffffff', tag: 'AAA Dark' },
   { name: 'Slate Text', hex: '#cbd5e1', tag: 'AAA Dark' },
